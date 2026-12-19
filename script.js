@@ -16,6 +16,21 @@ const CONTENT = {
   badge: "Available for opportunities",
   tagline: "Managing People, Empowering Teams & Building Better Workplaces.",
 
+  /* ---- CV file: put your PDF in the same folder and write its name here ("" hides the button) ---- */
+  cv: "MD-Shekhor-CV.pdf",
+
+  /* ---- Typing effect under your name (these words type and delete in a loop) ---- */
+  roles: ["HR & ADMIN PROFESSIONAL", "PAYROLL & ATTENDANCE", "EMPLOYEE RELATIONS", "OFFICE ADMINISTRATION"],
+
+  /* ---- Numbers that count up. Replace with your real numbers, for example:
+         { value: 500, suffix: "+", label: "Employees managed" } ---- */
+  stats: [
+    { value: 7, suffix: "", label: "Work areas" },
+    { value: 6, suffix: "", label: "Core skills" },
+    { value: 6, suffix: "", label: "Software tools" },
+    { value: 4, suffix: "", label: "Steps in my process" },
+  ],
+
   /* ---- ID card ---- */
   card: {
     role: "HR & ADMIN",
@@ -68,15 +83,31 @@ const CONTENT = {
     ],
   },
 
+  /* ---- Tools I have built (add  image: "x.webp"  and  link: "https://..."  to any item; keep company data out of screenshots) ---- */
+  built: {
+    label: "02 — Tools I have built",
+    title: "Tools that save time.",
+    intro: "Practical tools I built to make everyday HR and admin work faster and more accurate.",
+    items: [
+      { tag: "Excel", title: "Attendance System", text: "Daily attendance and manpower tracking with a live dashboard.", image: "", link: "" },
+      { tag: "Excel", title: "Salary Sheet", text: "Salary workbook driven by an employee master, with line-wise sheets and a summary.", image: "", link: "" },
+      { tag: "Excel", title: "Leave Tracker", text: "A yearly leave record that works out leave taken and leave remaining on its own.", image: "", link: "" },
+      { tag: "Excel", title: "Night Bill Auto", text: "Night-duty bills calculated automatically from the attendance device report.", image: "", link: "" },
+      { tag: "Excel", title: "Office Meal Sheet", text: "Monthly meal attendance, daily cost and invoice in one workbook.", image: "", link: "" },
+      { tag: "Web app", title: "Office Intercom", text: "A browser-based voice intercom that works across the office network.", image: "", link: "" },
+      { tag: "Android app", title: "Savings Club App", text: "A Bengali savings club management app that runs on Android.", image: "", link: "" },
+    ],
+  },
+
   /* ---- Skills & tools section ---- */
   skillsSection: {
-    label: "02 — Skills & tools",
+    label: "03 — Skills & tools",
     title: "What I bring to a team.",
   },
 
   /* ---- Process ---- */
   process: {
-    label: "03 — Process",
+    label: "04 — Process",
     title: "How good HR gets done.",
     steps: [
       { title: "Listen & understand", text: "Understand people, needs and what is really happening in the workplace." },
@@ -95,7 +126,7 @@ const CONTENT = {
 
   /* ---- About ---- */
   about: {
-    label: "04 — About",
+    label: "05 — About",
     title: "I help workplaces run on people.",
     text: "I am an HR & Admin professional passionate about managing people, improving workplace operations, and supporting organizational growth. I focus on employee management, administrative coordination, and maintaining a productive work environment.",
     strengths: ["People Management", "Administrative Excellence", "Communication & Coordination"],
@@ -103,7 +134,7 @@ const CONTENT = {
 
   /* ---- Contact ---- */
   contact: {
-    label: "05 — Contact",
+    label: "06 — Contact",
     title: "Let’s build a better workplace.",
     text: "Open to HR & Admin opportunities and conversations. Send me a message.",
     email: "mdshekorahmed@gmail.com",
@@ -152,7 +183,12 @@ const CONTENT = {
     document.title = C.name + " · " + C.title;
     $("#navName").textContent = C.name;
     $("#heroBadge").textContent = C.badge;
-    $("#heroName").textContent = C.name;
+    // letters wrapped one by one so they can drop in after the loader
+    const nameEl = $("#heroName");
+    nameEl.setAttribute("aria-label", C.name);
+    let li = 0;
+    nameEl.innerHTML = C.name.split(" ").map((w) =>
+      '<span class="word" aria-hidden="true">' + Array.from(w).map((ch) => '<span class="ch" style="--i:' + (li++) + '">' + esc(ch) + "</span>").join("") + "</span>").join(" ");
     $("#heroTitle").textContent = C.title;
     $("#heroTagline").textContent = C.tagline;
     $("#heroTools").innerHTML = C.tools.map((t) => "<li>" + esc(t) + "</li>").join("");
@@ -176,12 +212,30 @@ const CONTENT = {
         '<p class="work-card__text">' + esc(it.text) + "</p>" + link + "</div></article>";
     }).join("");
 
+    // tools I have built
+    $("#builtLabel").textContent = C.built.label;
+    $("#builtTitle").textContent = C.built.title;
+    $("#builtIntro").textContent = C.built.intro;
+    $("#builtGrid").innerHTML = C.built.items.map((it, i) => {
+      const thumb = it.image
+        ? '<img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy" />'
+        : "<span>Image placeholder</span>";
+      const link = it.link ? '<a class="work-card__link" href="' + esc(it.link) + '" target="_blank" rel="noopener">View →</a>' : "";
+      return '<article class="work-card"><div class="work-card__thumb">' + thumb +
+        '<b class="work-card__num">0' + (i + 1) + "</b></div>" +
+        '<div class="work-card__body"><span class="work-card__tag">' + esc(it.tag || "") + "</span>" +
+        '<h3 class="work-card__title">' + esc(it.title) + "</h3>" +
+        '<p class="work-card__text">' + esc(it.text) + "</p>" + link + "</div></article>";
+    }).join("");
+
     // skills & tools
     $("#skillsLabel").textContent = C.skillsSection.label;
     $("#skillsTitle").textContent = C.skillsSection.title;
     $("#skillGrid").innerHTML = C.skills.map((s, i) =>
       '<div class="skill-card"><span class="skill-card__num">0' + (i + 1) + '</span><span class="skill-card__title">' + esc(s) + "</span></div>").join("");
     $("#toolBadges").innerHTML = C.tools.map((t) => "<li>" + esc(t) + "</li>").join("");
+    $("#statsGrid").innerHTML = (C.stats || []).map((st) =>
+      '<li><b class="stat__num" data-to="' + Number(st.value) + '" data-suffix="' + esc(st.suffix || "") + '">0' + esc(st.suffix || "") + '</b><span class="stat__label">' + esc(st.label) + "</span></li>").join("");
 
     // process
     $("#processLabel").textContent = C.process.label;
@@ -210,6 +264,9 @@ const CONTENT = {
     mail.href = "mailto:" + C.contact.email;
     $("#waText").textContent = C.contact.whatsappNumber;
     $("#waLink").href = "https://wa.me/" + C.contact.whatsappDigits;
+    $("#waFloat").href = "https://wa.me/" + C.contact.whatsappDigits + "?text=" + encodeURIComponent("Hello " + C.name + ",");
+    const cvBtn = $("#cvBtn");
+    if (C.cv) { cvBtn.href = C.cv; cvBtn.setAttribute("download", C.cv.indexOf("data:") === 0 ? "MD-Shekhor-CV.pdf" : C.cv); cvBtn.hidden = false; }
     $("#socials").innerHTML = C.contact.socials.map((s) =>
       '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener" aria-label="' + esc(s.name) + '" title="' + esc(s.name) + '">' + (ICONS[s.icon] || esc(s.name)) + "</a></li>").join("");
 
@@ -237,19 +294,58 @@ const CONTENT = {
     setTimeout(() => { copyBtn.textContent = "Copy email"; copyBtn.classList.remove("copied"); }, 1800);
   });
 
-  /* ---------- Fade-in on scroll ---------- */
-  const fxTargets = ["#workGrid", "#skillGrid", "#toolBadges", "#timeline", "#processSteps", "#reveal", ".about__text", ".contact-card",
+  /* ---------- Fade-in on scroll (cards pop in one after another) ---------- */
+  const fxTargets = ["#timeline", "#processSteps", "#reveal", ".about__text", ".contact-card",
     ".section .wrap > .label", ".section .wrap > .h2", ".section .wrap > .lead"];
   const fxEls = fxTargets.flatMap((s) => $$(s));
   fxEls.forEach((el) => el.classList.add("fx"));
+  [["#workGrid", 3], ["#builtGrid", 3], ["#skillGrid", 3], ["#toolBadges", 0], ["#statsGrid", 0]].forEach(([sel, cols]) => {
+    $$(sel + " > *").forEach((el, i) => {
+      el.classList.add("fx", "fx--pop");
+      el.dataset.delay = String(cols ? (i % cols) * 90 : Math.min(i, 8) * 70);
+      fxEls.push(el);
+    });
+  });
+
+  function countUp(el) {
+    const to = Number(el.dataset.to) || 0, suf = el.dataset.suffix || "";
+    if (reduceMotion) { el.textContent = to + suf; return; }
+    const t0 = performance.now(), dur = 1700;
+    const f = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      el.textContent = Math.round(to * (1 - Math.pow(2, -10 * p))) + suf;
+      if (p < 1) requestAnimationFrame(f); else el.textContent = to + suf;
+    };
+    requestAnimationFrame(f);
+  }
+  function reveal(el) {
+    const delay = Number(el.dataset.delay) || 0;
+    if (delay) el.style.transitionDelay = delay + "ms";
+    el.classList.add("in");
+    const num = el.querySelector && el.querySelector(".stat__num");
+    if (num) setTimeout(() => countUp(num), delay);
+    if (el.classList.contains("fx--pop")) {
+      // hand the card back to its normal hover styles once it has appeared
+      setTimeout(() => { el.classList.remove("fx", "fx--pop", "in"); el.style.transitionDelay = ""; }, delay + 1000);
+    }
+  }
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+      entries.forEach((e) => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     fxEls.forEach((el) => io.observe(el));
   } else {
-    fxEls.forEach((el) => el.classList.add("in"));
+    fxEls.forEach((el) => { el.classList.add("in"); const n = el.querySelector && el.querySelector(".stat__num"); if (n) countUp(n); });
   }
+
+  /* ---------- Work cards: light follows your finger / mouse ---------- */
+  [$("#workGrid"), $("#builtGrid")].forEach((grid) => grid.addEventListener("pointermove", (e) => {
+    const card = e.target.closest && e.target.closest(".work-card");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    card.style.setProperty("--my", (e.clientY - r.top) + "px");
+  }, { passive: true }));
 
   /* ---------- Scroll: progress line, nav hide, process timeline ---------- */
   const nav = $("#nav"), progress = $("#progress"), timeline = $("#timeline"), rowsEl = $("#timelineRows"), processSec = $("#process");
@@ -344,6 +440,7 @@ const CONTENT = {
     $("#cardPhoto").src = C.photos.card;
     $("#strapText").textContent = C.card.strapText.repeat(8);
 
+    const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
     let W, H, anchor, segLen, pts = [], cons = [], drag = null, hasDragged = false, settled = 0, running = false, rest = 0, mobile = false;
 
     function build() {
@@ -396,6 +493,7 @@ const CONTENT = {
     }
 
     function step() {
+      tilt.x = lerp(tilt.x, tilt.tx, 0.12); tilt.y = lerp(tilt.y, tilt.ty, 0.12);
       for (const p of pts) {
         if (!p.w) continue;
         const vx = clamp((p.x - p.px) * DAMPING, -MAX_SPEED, MAX_SPEED);
@@ -416,9 +514,10 @@ const CONTENT = {
       card.style.transform = "matrix(" + ax + "," + ay + "," + bx + "," + by + "," + TL.x + "," + TL.y + ")";
       const cxv = (TL.x - TL.px + TR.x - TR.px) / 2, cyv = (TL.y - TL.py + BL.y - BL.py) / 2;
       const ry = clamp(cxv * 2.2, -40, 40), rx = clamp(-cyv * 1.2, -25, 25);
-      inner.style.transform = "perspective(900px) rotateY(" + ry + "deg) rotateX(" + rx + "deg)";
-      holo.style.setProperty("--gx", 50 + ry * 1.5 + Math.atan2(ay, ax) * 60 + "%");
-      holo.style.setProperty("--gy", 50 + rx * 1.5 + "%");
+      const fy = ry + tilt.y, fx = rx + tilt.x;
+      inner.style.transform = "perspective(900px) rotateY(" + fy + "deg) rotateX(" + fx + "deg)";
+      holo.style.setProperty("--gx", 50 + fy * 1.5 + Math.atan2(ay, ax) * 60 + "%");
+      holo.style.setProperty("--gy", 50 + fx * 1.5 + "%");
       let d = "M " + pts[0].x + " " + (pts[0].y - 40) + " L " + pts[0].x + " " + pts[0].y;
       for (let i = 1; i < SEGMENTS; i++) d += " Q " + pts[i].x + " " + pts[i].y + " " + (pts[i].x + pts[i + 1].x) / 2 + " " + (pts[i].y + pts[i + 1].y) / 2;
       d += " L " + pts[SEGMENTS].x + " " + (pts[SEGMENTS].y + 6);
@@ -433,7 +532,7 @@ const CONTENT = {
     // the loop runs while the card moves and stops when it is at rest
     function loop() {
       step(); render();
-      const moving = pts.some((p) => p.w && Math.abs(p.x - p.px) + Math.abs(p.y - p.py) > 0.08);
+      const moving = pts.some((p) => p.w && Math.abs(p.x - p.px) + Math.abs(p.y - p.py) > 0.08) || Math.abs(tilt.x - tilt.tx) + Math.abs(tilt.y - tilt.ty) > 0.05;
       rest = moving || drag ? 0 : rest + 1;
       if (rest > 90) { running = false; return; }
       requestAnimationFrame(loop);
@@ -458,6 +557,22 @@ const CONTENT = {
     };
     card.addEventListener("pointerup", release);
     card.addEventListener("pointercancel", release);
+
+    // 3D tilt: mouse over the card on computers, phone tilt on phones
+    const setTilt = (x, y) => { if (!anchor) return; tilt.tx = x; tilt.ty = y; start(); };
+    card.addEventListener("pointermove", (e) => {
+      if (drag || e.pointerType !== "mouse" || reduceMotion) return;
+      const r = card.getBoundingClientRect();
+      setTilt(-((e.clientY - r.top) / r.height - 0.5) * 24, ((e.clientX - r.left) / r.width - 0.5) * 30);
+    });
+    card.addEventListener("pointerleave", () => setTilt(0, 0));
+    if (!reduceMotion && matchMedia("(pointer: coarse)").matches && "DeviceOrientationEvent" in window &&
+        typeof DeviceOrientationEvent.requestPermission !== "function") {
+      addEventListener("deviceorientation", (e) => {
+        if (e.gamma == null || e.beta == null || drag) return;
+        setTilt(clamp(-(e.beta - 55) * 0.45, -16, 16), clamp(e.gamma * 0.55, -18, 18));
+      });
+    }
 
     let rt = null;
     addEventListener("resize", () => {
@@ -541,6 +656,119 @@ const CONTENT = {
     setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 3000 }) : go()), 3500);
   })();
 
+  /* ---------- Save contact (vCard) ---------- */
+  $("#saveContact").addEventListener("click", () => {
+    const parts = C.name.trim().split(/\s+/), family = parts.length > 1 ? parts.pop() : "", given = parts.join(" ");
+    const vcf = ["BEGIN:VCARD", "VERSION:3.0", "FN:" + C.name, "N:" + family + ";" + given + ";;;",
+      "TITLE:" + C.title.replace(/,/g, "\\,"),
+      "TEL;TYPE=CELL:" + C.contact.whatsappNumber.replace(/\s+/g, ""), "EMAIL:" + C.contact.email, "END:VCARD"].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([vcf], { type: "text/vcard" }));
+    a.download = C.name.replace(/\s+/g, "-") + ".vcf";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const b = $("#saveContact");
+    b.textContent = "Saved ✓"; b.classList.add("copied");
+    setTimeout(() => { b.textContent = "Save contact"; b.classList.remove("copied"); }, 1800);
+  });
+
+  /* ---------- Click the About photo: Spider-Man web shot ---------- */
+  (function () {
+    const frame = $("#revealFrame");
+    if (!frame || reduceMotion) return;
+    const cv = document.createElement("canvas");
+    cv.className = "web-canvas"; cv.setAttribute("aria-hidden", "true");
+    frame.appendChild(cv);
+    const ctx = cv.getContext("2d");
+    let shots = [], raf = null, dpr = 1, down = null;
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+
+    function size() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = frame.clientWidth, h = frame.clientHeight;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    }
+    function frameDraw(now) {
+      size();
+      const w = frame.clientWidth, h = frame.clientHeight;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+      shots = shots.filter((s) => now - s.t0 < s.life);
+      const R0 = Math.min(w, h) * 0.17;
+      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#fff"; ctx.shadowColor = "rgba(0,0,0,0.75)"; ctx.shadowBlur = 3;
+      shots.forEach((s) => {
+        const t = now - s.t0, fly = ease(clamp(t / 260, 0, 1)), fade = clamp((s.life - t) / 700, 0, 1);
+        const g = ease(clamp((t - 240) / 560, 0, 1));
+        ctx.globalAlpha = fade;
+        // the strand from the corner to the target
+        const ex = s.ox + (s.x - s.ox) * fly, ey = s.oy + (s.y - s.oy) * fly - Math.sin(fly * Math.PI) * 10;
+        ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s.ox, s.oy); ctx.lineTo(ex, ey); ctx.stroke();
+        if (g <= 0) return;
+        // the web where it lands: spokes first, then the curved rings
+        const R = R0 * s.scale, n = s.ang.length;
+        const pt = (i, d) => [s.x + Math.cos(s.ang[i % n]) * d * s.len[i % n] * R, s.y + Math.sin(s.ang[i % n]) * d * s.len[i % n] * R];
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < n; i++) { const p = pt(i, g); ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(p[0], p[1]); ctx.stroke(); }
+        for (let k = 1; k <= 3; k++) {
+          const a = clamp((g - k * 0.2) / 0.25, 0, 1);
+          if (a <= 0) continue;
+          ctx.globalAlpha = fade * a;
+          const d = k / 3.1;
+          ctx.beginPath();
+          for (let i = 0; i <= n; i++) {
+            const p = pt(i, d), q = pt(i + 1, d);
+            if (i === 0) ctx.moveTo(p[0], p[1]);
+            const mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+            ctx.quadraticCurveTo(s.x + (mid[0] - s.x) * 0.84, s.y + (mid[1] - s.y) * 0.84, q[0], q[1]);
+          }
+          ctx.stroke();
+        }
+      });
+      ctx.globalAlpha = 1;
+      raf = shots.length ? requestAnimationFrame(frameDraw) : null;
+    }
+    function shoot(x, y) {
+      const w = frame.clientWidth, h = frame.clientHeight, n = 9;
+      const ang = [], len = [];
+      for (let i = 0; i < n; i++) { ang.push((Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.35); len.push(0.8 + Math.random() * 0.4); }
+      if (shots.length > 5) shots.shift();
+      shots.push({ x: x, y: y, ox: x < w / 2 ? 10 : w - 10, oy: h + 6, ang: ang, len: len, scale: 0.9 + Math.random() * 0.4, t0: performance.now(), life: 2500 });
+      if (!raf) raf = requestAnimationFrame(frameDraw);
+    }
+    // a quick tap or click (not a drag) shoots a web
+    frame.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+    frame.addEventListener("pointerup", (e) => {
+      if (!down) return;
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), quick = performance.now() - down.t < 450;
+      down = null;
+      if (moved > 10 || !quick) return;
+      const r = frame.getBoundingClientRect();
+      shoot(e.clientX - r.left, e.clientY - r.top);
+    });
+  })();
+
+  /* ---------- Typing effect (roles under the name) ---------- */
+  (function () {
+    const el = $("#heroTitle"), roles = C.roles;
+    if (!el || !roles || roles.length < 2) return;
+    const txt = document.createTextNode(roles[0]), caret = document.createElement("span");
+    caret.className = "caret"; caret.setAttribute("aria-hidden", "true");
+    el.textContent = ""; el.append(txt, caret);
+    if (reduceMotion) return;
+    let i = 0, n = roles[0].length, dir = -1;
+    const tick = () => {
+      if (dir === -1) {
+        n--; txt.nodeValue = roles[i].slice(0, n);
+        if (n <= 0) { i = (i + 1) % roles.length; dir = 1; setTimeout(tick, 350); return; }
+        setTimeout(tick, 28);
+      } else {
+        n++; txt.nodeValue = roles[i].slice(0, n);
+        if (n >= roles[i].length) { dir = -1; setTimeout(tick, 2000); return; }
+        setTimeout(tick, 60);
+      }
+    };
+    window.__startTyping = function () { setTimeout(tick, 2200); };
+  })();
+
   /* ---------- 1. Loader (REC timecode), then the ID card drops in ---------- */
   (function () {
     const loader = $("#loader"), timeEl = $("#loaderTime");
@@ -550,6 +778,8 @@ const CONTENT = {
     const finish = () => {
       if (finished) return; finished = true;
       loader.classList.add("done");
+      document.documentElement.classList.add("name-go");
+      if (window.__startTyping) window.__startTyping();
       setTimeout(() => { if (window.__startIdCard) window.__startIdCard(); }, reduceMotion ? 0 : 250);
     };
     const tick = () => {
